@@ -318,23 +318,17 @@ st.info("Gündəlik oyunları izlə və daxili tarixi baza ilə istənilən mat�
 show_today_fixtures()
 st.caption("Bütün menyular Azərbaycan dilindədir. Proqnozlar statistik ehtimallardır, zəmanət deyil; tətbiq mərc qəbul etmir.")
 with st.sidebar:
-    st.header("📁 Oyun bazası")
-    uploaded = st.file_uploader("Öz Excel bazanı yüklə (istəyə bağlı)", type=["xlsx"], help="Yükləsən, daxili baza əvəzinə sənin faylın istifadə olunacaq.")
-    st.caption("Standart tarixi oyun bazası saytın daxilindədir; Excel yükləmək məcburi deyil.")
+    st.header("📊 Tarixi oyun bazası")
+    st.caption("Saytın daxili bazası istifadə olunur. Baza yeniləmələrini yalnız sayt sahibi edir.")
 database_path = Path(__file__).with_name("bet365_futbol_bazasi_N1_SP1_E0_T1_I1_CHN-v4.xlsx")
 try:
-    if uploaded is not None:
-        database_bytes = uploaded.getvalue()
-        database_label = "Sənin yüklədiyin baza"
-    elif database_path.exists():
-        database_bytes = database_path.read_bytes()
-        database_label = "Saytın daxili tarixi bazası"
-    else:
-        st.error("Daxili oyun bazası tapılmadı. GitHub repozitoriyasında Excel faylının app.py ilə eyni qovluqda olduğunu yoxla.")
+    if not database_path.exists():
+        st.error("Daxili oyun bazası tapılmadı. Sayt sahibi GitHub repozitoriyasındakı Excel faylını yoxlamalıdır.")
         st.stop()
+    database_bytes = database_path.read_bytes()
     with st.spinner("Baza yoxlanılır; ilk açılışda modellər öyrədilir..."):
         history, features, models, metrics = cached_training(database_bytes)
-    st.sidebar.success(database_label)
+    st.sidebar.success("Daxili baza aktivdir")
 except Exception as e:
     st.error(f"Excel və ya model xətası: {e}")
     st.stop()
