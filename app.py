@@ -1,5 +1,6 @@
 import io
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 import requests
 import pandas as pd
 import streamlit as st
@@ -109,6 +110,55 @@ def get_api_lineups(fixture_id):
 @st.cache_data(ttl=21600, show_spinner=False)
 def get_api_team_players(team_id, season):
     return api_football_request("players", {"team": int(team_id), "season": int(season), "page": 1})
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def get_today_fixtures(day_text):
+    return api_football_request(
+        "fixtures",
+        {"date": day_text, "timezone": "Asia/Baku"},
+    )
+
+def show_today_fixtures():
+    today_baku = datetime.now(ZoneInfo("Asia/Baku")).date()
+    st.markdown("## 📅 Bugünkü oyunlar")
+    st.caption(f"{today_baku.strftime('%d.%m.%Y')} · Oyun cədvəli avtomatik yenilənir")
+    if not st.secrets.get("API_FOOTBALL_KEY", ""):
+        st.info("Bugünkü oyunları göstərmək üçün API açarını Streamlit Secrets-ə əlavə et.")
+        return
+    with st.spinner("Bugünkü oyunlar yüklənir..."):
+        fixtures, error = get_today_fixtures(today_baku.isoformat())
+    if error:
+        st.warning(f"Oyun siyahısı yüklənmədi: {error}")
+        return
+    if not fixtures:
+        st.info("Bu tarix üçün API bazasında oyun tapılmadı.")
+        return
+    rows = []
+    for item in fixtures:
+        fixture = item.get("fixture", {})
+        teams = item.get("teams", {})
+        league = item.get("league", {})
+        goals = item.get("goals", {})
+        status = fixture.get("status", {})
+        kickoff = fixture.get("date", "")
+        try:
+            kickoff_label = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Baku")).strftime("%H:%M")
+        except (ValueError, TypeError):
+            kickoff_label = "--:--"
+        short_status = status.get("short", "")
+        status_label = "Başlayıb / canlı" if short_status in ("1H", "HT", "2H", "ET", "P", "LIVE", "BT") else ("Bitib" if short_status in ("FT", "AET", "PEN") else "Başlamayıb")
+        score = f"{goals.get('home') if goals.get('home') is not None else '-'} : {goals.get('away') if goals.get('away') is not None else '-'}"
+        rows.append({
+            "Saat": kickoff_label,
+            "Ev sahibi": teams.get("home", {}).get("name", "—"),
+            "Hesab": score,
+            "Qonaq": teams.get("away", {}).get("name", "—"),
+            "Liqa": league.get("name", "—"),
+            "Status": status_label,
+        })
+    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    st.caption("Məlumat API-Football mənbəyindən gəlir. Oyunların və canlı hesabların əhatəsi liqaya görə dəyişə bilər.")
 
 def show_api_match_details(match_day, home_name, away_name):
     st.markdown("## 👥 Rəsmi heyət və qolçu analizi")
@@ -262,7 +312,7 @@ h2, h3 { letter-spacing: -.02em; }
   <p>Futbol oyunlarını analiz et, heyətləri yoxla və statistikaya əsaslanan proqnozları gör.</p>
 </div>
 """, unsafe_allow_html=True)
-st.info("Başlamaq üçün Excel oyun bazanı sol menyudan yüklə. Sonra liqanı və komandaları seçib analizi başlat.")
+st.info("Başlamaq üçün Excel oyun bazanı sol menyudan yüklə. Sonra liqanı və komandaları seçib analizi başlat.")\n\nshow_today_fixtures()
 st.caption("Bütün menyular Azərbaycan dilindədir. Proqnozlar statistik ehtimallardır, zəmanət deyil; tətbiq mərc qəbul etmir.")
 with st.sidebar:
     st.header("📁 Oyun bazası")
