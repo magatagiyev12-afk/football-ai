@@ -182,20 +182,21 @@ def show_live_scores():
 
 def show_today_fixtures():
     today_baku = datetime.now(ZoneInfo("Asia/Baku")).date()
-    st.markdown("## 📅 Bugünkü oyunlar")
-    st.caption(f"{today_baku.strftime('%d.%m.%Y')} · Oyun cədvəli avtomatik yenilənir")
+    st.markdown("## 📅 Günün oyunları")
+    st.caption(f"{today_baku.strftime('%d.%m.%Y')} · Bakı vaxtı ilə")
     if not st.secrets.get("API_FOOTBALL_KEY", ""):
-        st.info("Bugünkü oyunları göstərmək üçün API açarını Streamlit Secrets-ə əlavə et.")
+        st.info("Günün oyunlarını göstərmək üçün API açarı qoşulmalıdır.")
         return
-    with st.spinner("Bugünkü oyunlar yüklənir..."):
+    with st.spinner("Oyunlar yüklənir..."):
         fixtures, error = get_today_fixtures(today_baku.isoformat())
     if error:
         st.warning(f"Oyun siyahısı yüklənmədi: {error}")
         return
     if not fixtures:
-        st.info("Bu tarix üçün API bazasında oyun tapılmadı.")
+        st.info("Bu gün üçün oyun tapılmadı.")
         return
-    rows = []
+
+    import html
     for item in fixtures:
         fixture = item.get("fixture", {})
         teams = item.get("teams", {})
@@ -205,21 +206,51 @@ def show_today_fixtures():
         kickoff = fixture.get("date", "")
         try:
             kickoff_label = datetime.fromisoformat(kickoff.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Baku")).strftime("%H:%M")
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, AttributeError):
             kickoff_label = "--:--"
+
         short_status = status.get("short", "")
-        status_label = "Başlayıb / canlı" if short_status in ("1H", "HT", "2H", "ET", "P", "LIVE", "BT") else ("Bitib" if short_status in ("FT", "AET", "PEN") else "Başlamayıb")
-        score = f"{goals.get('home') if goals.get('home') is not None else '-'} : {goals.get('away') if goals.get('away') is not None else '-'}"
-        rows.append({
-            "Saat": kickoff_label,
-            "Ev sahibi": teams.get("home", {}).get("name", "—"),
-            "Hesab": score,
-            "Qonaq": teams.get("away", {}).get("name", "—"),
-            "Liqa": league.get("name", "—"),
-            "Status": status_label,
-        })
-    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-    st.caption("Məlumat API-Football mənbəyindən gəlir. Oyunların və canlı hesabların əhatəsi liqaya görə dəyişə bilər.")
+        if short_status in ("1H", "HT", "2H", "ET", "P", "LIVE", "BT"):
+            status_label, status_color = "● CANLI", "#ff6878"
+        elif short_status in ("FT", "AET", "PEN"):
+            status_label, status_color = "TAMAMLANIB", "#91a4bb"
+        else:
+            status_label, status_color = "GÖZLƏNİLİR", "#4de7ff"
+
+        home_name = html.escape(str(teams.get("home", {}).get("name", "Ev sahibi")))
+        away_name = html.escape(str(teams.get("away", {}).get("name", "Qonaq")))
+        league_name = html.escape(str(league.get("name", "Liqa")))
+        home_score = goals.get("home")
+        away_score = goals.get("away")
+        score = f"{home_score if home_score is not None else '–'} : {away_score if away_score is not None else '–'}"
+
+        st.markdown(
+            f"""
+            <div style="background:linear-gradient(115deg,#101e31 0%,#14243b 55%,#171d38 100%);
+              border:1px solid #2c4966;border-radius:15px;padding:14px 18px;margin:10px 0;
+              box-shadow:0 5px 18px rgba(0,0,0,.14);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;
+                flex-wrap:wrap;margin-bottom:13px;">
+                <span style="color:#a9bfd6;font-size:.82rem;font-weight:600;">{league_name}</span>
+                <span style="color:{status_color};font-size:.73rem;font-weight:800;letter-spacing:.06em;">
+                  {status_label} · {kickoff_label}
+                </span>
+              </div>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+                align-items:center;gap:12px;">
+                <div style="color:#f1f6fd;font-size:1rem;font-weight:700;text-align:left;
+                  overflow-wrap:anywhere;">{home_name}</div>
+                <div style="color:#ffffff;background:#0a1423;border:1px solid #31516f;
+                  border-radius:10px;padding:7px 13px;font-size:1.15rem;font-weight:800;
+                  white-space:nowrap;min-width:76px;text-align:center;">{score}</div>
+                <div style="color:#f1f6fd;font-size:1rem;font-weight:700;text-align:right;
+                  overflow-wrap:anywhere;">{away_name}</div>
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    st.caption("Məlumat API-Football mənbəyindən gəlir. Canlı hesablar və oyun statusları API əhatəsindən asılıdır.")
 
 def show_api_match_details(match_day, home_name, away_name):
     st.markdown("## 👥 Rəsmi heyət və qolçu analizi")
