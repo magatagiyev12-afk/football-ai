@@ -514,7 +514,79 @@ st.markdown("""
 html,body,[class*="css"] { font-family:'DM Sans',sans-serif; }
 [data-testid="stHeader"] { background:rgba(7,10,18,.9); }
 .block-container { max-width:1280px; padding-top:1.25rem; padding-bottom:3rem; }
-section[data-testid="stSidebar"] { background:#0b1423; border-right:1px solid #24415d; }
+section[data-testid="stSidebar"] {
+  background:linear-gradient(180deg,#0d192b 0%,#09111f 100%);
+  border-right:1px solid #203b56;
+}
+section[data-testid="stSidebar"] > div { padding:1.25rem .9rem 1.5rem; }
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+  color:#8fa8c2 !important;
+  font-size:.82rem;
+  line-height:1.5;
+}
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+  color:#f3f8ff !important;
+  letter-spacing:.02em;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] > label {
+  color:#8fa8c2 !important;
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  margin:1.35rem 0 .65rem;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {
+  gap:.45rem;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"] {
+  background:#111f32;
+  border:1px solid #203b56;
+  border-radius:11px;
+  padding:.72rem .8rem;
+  min-height:2.8rem;
+  transition:all .15s ease;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"]:hover {
+  background:#172b43;
+  border-color:#36708f;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"][aria-checked="true"] {
+  background:linear-gradient(105deg,rgba(0,190,220,.16),rgba(91,83,220,.18));
+  border:1px solid #36cde8;
+  box-shadow:inset 3px 0 0 #4de7ff,0 5px 16px rgba(0,0,0,.14);
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"] > div:first-child {
+  display:none;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"] p {
+  color:#dce9f7 !important;
+  font-weight:700;
+  font-size:.9rem;
+  margin:0;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"][aria-checked="true"] p {
+  color:#65eaff !important;
+}
+section[data-testid="stSidebar"] [data-testid="stAlert"] {
+  background:#10283a;
+  border:1px solid #24617a;
+  border-radius:10px;
+  padding:.55rem .7rem;
+}
+section[data-testid="stSidebar"] .stButton > button {
+  border:1px solid #31516d;
+  border-radius:10px;
+  background:#14243a;
+  color:#eaf5ff !important;
+  font-weight:700;
+}
+section[data-testid="stSidebar"] .stButton > button:hover {
+  border-color:#4de7ff;
+  background:#19334c;
+}
 .hero { padding:2rem 2.1rem; border:1px solid #285b79; border-radius:22px; background:linear-gradient(115deg,#0b2b45,#17183d 60%,#092c35); margin-bottom:1.2rem; box-shadow:0 0 35px rgba(0,210,255,.1),0 18px 55px rgba(0,0,0,.22); }
 .hero-kicker { color:#4de7ff; font-size:.75rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
 .hero h1 { font-family:'Orbitron',sans-serif; font-size:clamp(2rem,4vw,3rem); line-height:1.08; margin:.55rem 0; color:#f3fbff; font-weight:800; text-shadow:0 0 22px rgba(0,218,255,.28); }
@@ -568,12 +640,25 @@ hr { border-color:#24415d; }
 """, unsafe_allow_html=True)
 
 with st.sidebar:
-    st.header("⚡ TRON AI")
-    st.caption("Next-generation football intelligence · Statistik analiz və AI proqnozları.")
+    st.markdown("""
+    <div style="padding:1.05rem .9rem 1.1rem;margin:.15rem 0 1.1rem;
+      border:1px solid #254a68;border-radius:15px;
+      background:linear-gradient(140deg,#102b43 0%,#171a3a 65%,#0c2934 100%);
+      box-shadow:0 8px 24px rgba(0,0,0,.18);">
+      <div style="font-family:Orbitron,sans-serif;font-size:1.35rem;
+        font-weight:800;letter-spacing:.08em;color:#f2fbff;">
+        <span style="color:#4de7ff;">⚡</span> TRON AI
+      </div>
+      <div style="margin-top:.45rem;color:#91abc5;font-size:.68rem;
+        font-weight:700;letter-spacing:.13em;">FOOTBALL INTELLIGENCE</div>
+      <div style="height:2px;width:48px;margin-top:.8rem;
+        background:linear-gradient(90deg,#4de7ff,#716dff);border-radius:2px;"></div>
+    </div>
+    """, unsafe_allow_html=True)
     page = st.radio(
-        "Naviqasiya",
+        "MENYU",
         ["🏠 Matç mərkəzi", "📅 Günün oyunları", "🔴 Canlı izləmə"],
-        label_visibility="collapsed",
+        label_visibility="visible",
     )
 
 if page == "📅 Günün oyunları":
