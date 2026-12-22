@@ -272,7 +272,115 @@ def show_api_match_details(match_day, home_name, away_name):
     else:
         st.info("Bu matç üçün müqayisə edilə bilən oyunçu statistikası tapılmadı. Rəsmi heyət yoxdursa, heyət açıqlanandan sonra yenidən yoxla.")
 
+
+# İstifadəçi hesabları: Supabase Auth
+def require_login():
+    supabase_url = st.secrets.get("SUPABASE_URL", "").rstrip("/")
+    supabase_key = st.secrets.get("SUPABASE_ANON_KEY", "")
+    if not supabase_url or not supabase_key:
+        st.title("🔐 Football AI — Hesab sistemi")
+        st.warning("Qeydiyyat sistemini aktivləşdirmək üçün sayt sahibinin Supabase bağlantısını əlavə etməsi lazımdır.")
+        st.markdown("Bu mərhələdə saytın analitika bölməsi qorunur. Supabase layihəsi yaradıldıqdan sonra **SUPABASE_URL** və **SUPABASE_ANON_KEY** Streamlit Secrets-ə əlavə edilməlidir.")
+        st.stop()
+
+    if "fa_access_token" not in st.session_state:
+        st.session_state.fa_access_token = ""
+    if "fa_user_email" not in st.session_state:
+        st.session_state.fa_user_email = ""
+
+    if st.session_state.fa_access_token:
+        headers = {"apikey": supabase_key, "Authorization": f"Bearer {st.session_state.fa_access_token}"}
+        try:
+            check = requests.get(f"{supabase_url}/auth/v1/user", headers=headers, timeout=12)
+            if check.status_code == 200:
+                user = check.json()
+                st.session_state.fa_user_email = user.get("email", st.session_state.fa_user_email)
+                with st.sidebar:
+                    st.success(f"👤 {st.session_state.fa_user_email}")
+                    if st.button("Çıxış et", use_container_width=True):
+                        try:
+                            requests.post(f"{supabase_url}/auth/v1/logout", headers=headers, timeout=10)
+                        except requests.RequestException:
+                            pass
+                        st.session_state.fa_access_token = ""
+                        st.session_state.fa_user_email = ""
+                        st.rerun()
+                return
+            st.session_state.fa_access_token = ""
+            st.session_state.fa_user_email = ""
+        except requests.RequestException:
+            st.error("Hesab yoxlanarkən bağlantı xətası oldu. İnternet bağlantısını yoxlayıb səhifəni yenilə.")
+            st.stop()
+
+    st.markdown("""
+    <div class="hero">
+      <div class="hero-kicker">Football intelligence platform</div>
+      <h1>Football AI</h1>
+      <p>Şəxsi hesabını yarat, daxil ol və futbol analizlərindən istifadə et.</p>
+    </div>
+    """, unsafe_allow_html=True)
+    login_tab, signup_tab = st.tabs(["🔑 Daxil ol", "✨ Qeydiyyat"])
+    def auth_request(path, payload):
+        try:
+            response = requests.post(
+                f"{supabase_url}/auth/v1/{path}",
+                headers={"apikey": supabase_key, "Content-Type": "application/json"},
+                json=payload,
+                timeout=15,
+            )
+            data = response.json() if response.content else {}
+            if response.ok:
+                token = data.get("access_token")
+                if token:
+                    st.session_state.fa_access_token = token
+                    st.session_state.fa_user_email = data.get("user", {}).get("email", payload.get("email", ""))
+                    st.success("Uğurla daxil oldun!")
+                    st.rerun()
+                if data.get("user"):
+                    st.success("Qeydiyyat tamamlandı. E-poçtuna təsdiq linki göndərilib. Təsdiqdən sonra daxil ol.")
+                else:
+                    st.info("Sorğu qəbul edildi. E-poçtunu yoxla.")
+            else:
+                message = data.get("msg") or data.get("message") or data.get("error_description") or "Sorğu alınmadı."
+                st.error(str(message))
+        except requests.RequestException:
+            st.error("Serverə qoşulmaq mümkün olmadı. Bir az sonra yenidən yoxla.")
+
+    with login_tab:
+        with st.form("fa_login_form"):
+            email = st.text_input("E-poçt", key="fa_login_email")
+            password = st.text_input("Şifrə", type="password", key="fa_login_password")
+            submitted = st.form_submit_button("Daxil ol", type="primary", use_container_width=True)
+        if submitted:
+            if not email.strip() or not password:
+                st.warning("E-poçt və şifrəni daxil et.")
+            else:
+                auth_request("token?grant_type=password", {"email": email.strip(), "password": password})
+
+    with signup_tab:
+        with st.form("fa_signup_form"):
+            new_email = st.text_input("E-poçt", key="fa_signup_email")
+            new_password = st.text_input("Şifrə (ən azı 8 simvol)", type="password", key="fa_signup_password")
+            confirm_password = st.text_input("Şifrəni təkrar yaz", type="password", key="fa_signup_confirm")
+            submitted_signup = st.form_submit_button("Hesab yarat", type="primary", use_container_width=True)
+        if submitted_signup:
+            if not new_email.strip() or not new_password:
+                st.warning("E-poçt və şifrəni daxil et.")
+            elif len(new_password) < 8:
+                st.warning("Şifrə ən azı 8 simvol olmalıdır.")
+            elif new_password != confirm_password:
+                st.warning("Şifrələr eyni deyil.")
+            else:
+                auth_request("signup", {"email": new_email.strip(), "password": new_password})
+
+    st.caption("Hər istifadəçi öz e-poçtu və şifrəsi ilə ayrıca hesab yaradır. Şifrələr Football AI daxilində saxlanmır; Supabase Auth tərəfindən qorunur.")
+    st.stop()
+
+
 st.set_page_config(page_title="Football AI | Futbol analizi", page_icon="⚽", layout="wide")
+
+
+require_login()
 
 st.markdown("""
 <style>
