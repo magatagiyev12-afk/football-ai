@@ -221,16 +221,55 @@ def show_api_match_details(match_day, home_name, away_name):
     else:
         st.info("Bu matç üçün müqayisə edilə bilən oyunçu statistikası tapılmadı. Rəsmi heyət yoxdursa, heyət açıqlanandan sonra yenidən yoxla.")
 
-st.set_page_config(page_title="Football AI", page_icon="⚽", layout="wide")
-st.title("⚽ Football AI")
-st.caption("Komanda forması, ev/səfər göstəriciləri və hava proqnozu ilə futbol analizi")
-st.warning("Proqnoz ehtimaldır, zəmanət deyil. Tətbiq mərc qəbul etmir.")
+st.set_page_config(page_title="Football AI | Futbol analizi", page_icon="⚽", layout="wide")
+
+st.markdown("""
+<style>
+:root { --main-color: #16a36a; }
+.stApp { background: #0b1118; }
+[data-testid="stHeader"] { background: rgba(11,17,24,.92); }
+.block-container { max-width: 1180px; padding-top: 2rem; padding-bottom: 3rem; }
+.hero {
+  padding: 1.7rem 1.8rem; border: 1px solid #263746; border-radius: 18px;
+  background: linear-gradient(125deg, #142b28 0%, #14202c 55%, #101923 100%);
+  margin-bottom: 1.2rem;
+}
+.hero h1 { font-size: 2.35rem; margin: 0; color: #f5fbf8; }
+.hero p { color: #b6c9c1; margin: .55rem 0 0 0; font-size: 1rem; }
+div[data-testid="stMetric"] {
+  background: #121d27; border: 1px solid #263746; padding: 14px;
+  border-radius: 13px;
+}
+.stButton > button[kind="primary"] {
+  background: #16865b; border: 1px solid #20a873; border-radius: 10px;
+  min-height: 3rem; font-weight: 700;
+}
+.stButton > button[kind="primary"]:hover { background: #1b9b6b; border-color: #36c28c; }
+[data-testid="stTabs"] button { font-weight: 650; }
+[data-testid="stFileUploader"] {
+  border: 1px dashed #3b5962; border-radius: 12px; padding: 10px;
+}
+div[data-testid="stAlert"] { border-radius: 12px; }
+h2, h3 { letter-spacing: -.02em; }
+@media (max-width: 700px) {
+  .block-container { padding: 1rem .8rem 2rem .8rem; }
+  .hero { padding: 1.2rem; }
+  .hero h1 { font-size: 1.8rem; }
+}
+</style>
+<div class="hero">
+  <h1>⚽ Football AI</h1>
+  <p>Futbol oyunlarını analiz et, heyətləri yoxla və statistikaya əsaslanan proqnozları gör.</p>
+</div>
+""", unsafe_allow_html=True)
+st.info("Başlamaq üçün Excel oyun bazanı sol menyudan yüklə. Sonra liqanı və komandaları seçib analizi başlat.")
+st.caption("Bütün menyular Azərbaycan dilindədir. Proqnozlar statistik ehtimallardır, zəmanət deyil; tətbiq mərc qəbul etmir.")
 with st.sidebar:
-    st.header("Məlumat bazası")
-    uploaded = st.file_uploader("Excel bazasını yüklə", type=["xlsx"])
+    st.header("📁 Oyun bazası")
+    uploaded = st.file_uploader("Oyun tarixçəsi Excel faylını seç", type=["xlsx"], help="Faylda “Bütün oyunlar” adlı vərəq olmalıdır.")
     st.caption("Excel faylı yalnız cari sessiyada emal olunur; GitHub-a yüklənmir.")
 if uploaded is None:
-    st.info("Analizə başlamaq üçün oyun bazası olan Excel faylını yüklə.")
+    st.info("Analizə başlamaq üçün sol menyudan oyun bazası olan Excel faylını yüklə.")
     st.stop()
 try:
     with st.spinner("Baza yoxlanılır; ilk açılışda modellər öyrədilir..."):
