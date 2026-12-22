@@ -654,12 +654,20 @@ with st.sidebar:
       <div style="height:2px;width:48px;margin-top:.8rem;
         background:linear-gradient(90deg,#4de7ff,#716dff);border-radius:2px;"></div>
     </div>
+    <div style="color:#8fa8c2;font-size:.7rem;font-weight:800;
+      letter-spacing:.14em;margin:0 0 .65rem .2rem;">ƏSAS BÖLMƏLƏR</div>
     """, unsafe_allow_html=True)
-    page = st.radio(
-        "MENYU",
-        ["🏠 Matç mərkəzi", "📅 Günün oyunları", "🔴 Canlı izləmə"],
-        label_visibility="visible",
-    )
+    if "tron_page" not in st.session_state:
+        st.session_state.tron_page = "🏠 Matç mərkəzi"
+    nav_items = ["🏠 Matç mərkəzi", "📅 Günün oyunları", "🔴 Canlı izləmə"]
+    for nav_item in nav_items:
+        selected = st.session_state.tron_page == nav_item
+        button_label = ("▰  " if selected else "    ") + nav_item
+        if st.button(button_label, key=f"nav_{nav_item}", use_container_width=True,
+                     type="primary" if selected else "secondary"):
+            st.session_state.tron_page = nav_item
+            st.rerun()
+    page = st.session_state.tron_page
 
 if page == "📅 Günün oyunları":
     show_today_fixtures()
