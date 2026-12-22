@@ -312,7 +312,9 @@ h2, h3 { letter-spacing: -.02em; }
   <p>Futbol oyunlarını analiz et, heyətləri yoxla və statistikaya əsaslanan proqnozları gör.</p>
 </div>
 """, unsafe_allow_html=True)
-st.info("Başlamaq üçün Excel oyun bazanı sol menyudan yüklə. Sonra liqanı və komandaları seçib analizi başlat.")\n\nshow_today_fixtures()
+st.info("Başlamaq üçün Excel oyun bazanı sol menyudan yüklə. Sonra liqanı və komandaları seçib analizi başlat.")
+
+show_today_fixtures()
 st.caption("Bütün menyular Azərbaycan dilindədir. Proqnozlar statistik ehtimallardır, zəmanət deyil; tətbiq mərc qəbul etmir.")
 with st.sidebar:
     st.header("📁 Oyun bazası")
