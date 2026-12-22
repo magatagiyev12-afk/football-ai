@@ -1,4 +1,5 @@
 import io
+from pathlib import Path
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 import requests
@@ -312,20 +313,28 @@ h2, h3 { letter-spacing: -.02em; }
   <p>Futbol oyunlarını analiz et, heyətləri yoxla və statistikaya əsaslanan proqnozları gör.</p>
 </div>
 """, unsafe_allow_html=True)
-st.info("Başlamaq üçün Excel oyun bazanı sol menyudan yüklə. Sonra liqanı və komandaları seçib analizi başlat.")
+st.info("Gündəlik oyunları izlə və daxili tarixi baza ilə istənilən matçı analiz et.")
 
 show_today_fixtures()
 st.caption("Bütün menyular Azərbaycan dilindədir. Proqnozlar statistik ehtimallardır, zəmanət deyil; tətbiq mərc qəbul etmir.")
 with st.sidebar:
     st.header("📁 Oyun bazası")
-    uploaded = st.file_uploader("Oyun tarixçəsi Excel faylını seç", type=["xlsx"], help="Faylda “Bütün oyunlar” adlı vərəq olmalıdır.")
-    st.caption("Excel faylı yalnız cari sessiyada emal olunur; GitHub-a yüklənmir.")
-if uploaded is None:
-    st.info("Analizə başlamaq üçün sol menyudan oyun bazası olan Excel faylını yüklə.")
-    st.stop()
+    uploaded = st.file_uploader("Öz Excel bazanı yüklə (istəyə bağlı)", type=["xlsx"], help="Yükləsən, daxili baza əvəzinə sənin faylın istifadə olunacaq.")
+    st.caption("Standart tarixi oyun bazası saytın daxilindədir; Excel yükləmək məcburi deyil.")
+database_path = Path(__file__).with_name("bet365_futbol_bazasi_N1_SP1_E0_T1_I1_CHN-v4.xlsx")
 try:
+    if uploaded is not None:
+        database_bytes = uploaded.getvalue()
+        database_label = "Sənin yüklədiyin baza"
+    elif database_path.exists():
+        database_bytes = database_path.read_bytes()
+        database_label = "Saytın daxili tarixi bazası"
+    else:
+        st.error("Daxili oyun bazası tapılmadı. GitHub repozitoriyasında Excel faylının app.py ilə eyni qovluqda olduğunu yoxla.")
+        st.stop()
     with st.spinner("Baza yoxlanılır; ilk açılışda modellər öyrədilir..."):
-        history, features, models, metrics = cached_training(uploaded.getvalue())
+        history, features, models, metrics = cached_training(database_bytes)
+    st.sidebar.success(database_label)
 except Exception as e:
     st.error(f"Excel və ya model xətası: {e}")
     st.stop()
