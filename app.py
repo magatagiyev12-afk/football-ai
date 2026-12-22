@@ -120,6 +120,66 @@ def get_today_fixtures(day_text):
         {"date": day_text, "timezone": "Asia/Baku"},
     )
 
+@st.cache_data(ttl=60, show_spinner=False)
+def get_live_fixtures():
+    return api_football_request("fixtures", {"live": "all", "timezone": "Asia/Baku"})
+
+def show_live_scores():
+    now_baku = datetime.now(ZoneInfo("Asia/Baku"))
+    st.markdown("## 🔴 Canlı oyunlar")
+    st.caption("Hazırda davam edən matçlar · Hesab və oyun hadisələri")
+    if not st.secrets.get("API_FOOTBALL_KEY", ""):
+        st.info("Canlı hesabları göstərmək üçün API açarı qoşulmalıdır.")
+        return
+    if st.button("🔄 Canlı nəticələri yenilə", type="primary"):
+        get_live_fixtures.clear()
+    with st.spinner("Canlı matçlar yoxlanılır..."):
+        fixtures, error = get_live_fixtures()
+    if error:
+        st.warning(f"Canlı məlumat alınmadı: {error}")
+        return
+    if not fixtures:
+        st.info("Hazırda API əhatəsində canlı oyun yoxdur. Bir az sonra yenilə.")
+        return
+    for item in fixtures:
+        fixture = item.get("fixture", {})
+        league = item.get("league", {})
+        teams = item.get("teams", {})
+        goals = item.get("goals", {})
+        status = fixture.get("status", {})
+        home = teams.get("home", {}).get("name", "Ev sahibi")
+        away = teams.get("away", {}).get("name", "Qonaq")
+        home_goals = goals.get("home") if goals.get("home") is not None else 0
+        away_goals = goals.get("away") if goals.get("away") is not None else 0
+        elapsed = status.get("elapsed")
+        minute = f"{elapsed}'" if elapsed is not None else status.get("short", "CANLI")
+        st.markdown(
+            f"""
+            <div style="background:linear-gradient(110deg,#10243a,#151d36);border:1px solid #31516d;
+            border-radius:14px;padding:15px 18px;margin:10px 0;">
+              <div style="color:#9db4cc;font-size:.78rem;margin-bottom:8px;">{league.get("name","Liqa")} ·
+              <span style="color:#ff6b78;font-weight:800;">● CANLI {minute}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;color:#f4f8ff;font-weight:700;">
+                <span>{home}</span><span style="font-size:1.35rem;color:#4de7ff;white-space:nowrap;">{home_goals} : {away_goals}</span><span>{away}</span>
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        events = item.get("events") or []
+        if events:
+            event_lines = []
+            for event in events:
+                elapsed_event = event.get("time", {}).get("elapsed", "")
+                team_name = event.get("team", {}).get("name", "")
+                player = event.get("player", {}).get("name", "")
+                detail = event.get("detail", "")
+                event_lines.append(f"{elapsed_event}' · {detail} · {player} ({team_name})")
+            with st.expander("⚽ Matç hadisələri"):
+                for event_line in event_lines:
+                    st.write(event_line)
+    st.caption(f"Son yoxlama: {now_baku.strftime('%H:%M:%S')} · Canlı məlumat API-Football-dan gəlir.")
+
 def show_today_fixtures():
     today_baku = datetime.now(ZoneInfo("Asia/Baku")).date()
     st.markdown("## 📅 Bugünkü oyunlar")
@@ -474,6 +534,25 @@ h2,h3 { letter-spacing:-.025em; }
 hr { border-color:#24415d; }
 @media(max-width:700px) { .block-container { padding:.8rem .7rem 2rem; } .hero { padding:1.35rem; border-radius:17px; } .hero h1 { font-size:2rem; } }
 </style>
+""", unsafe_allow_html=True)
+
+with st.sidebar:
+    st.header("⚡ TRON AI")
+    st.caption("Next-generation football intelligence · Statistik analiz və AI proqnozları.")
+    page = st.radio(
+        "Naviqasiya",
+        ["🏠 Matç mərkəzi", "📅 Günün oyunları", "🔴 Canlı izləmə"],
+        label_visibility="collapsed",
+    )
+
+if page == "📅 Günün oyunları":
+    show_today_fixtures()
+    st.stop()
+elif page == "🔴 Canlı izləmə":
+    show_live_scores()
+    st.stop()
+
+st.markdown("""
 <div class="hero">
   <div class="hero-kicker">Next-generation football intelligence</div>
   <h1>TRON AI</h1>
@@ -482,11 +561,7 @@ hr { border-color:#24415d; }
 </div>
 """, unsafe_allow_html=True)
 st.markdown("## ⚡ TRON AI · Matç mərkəzi")
-show_today_fixtures()
 st.caption("TRON AI · FUTURE OF FOOTBALL INTELLIGENCE · Proqnozlar statistik ehtimallardır, zəmanət deyil.")
-with st.sidebar:
-    st.header("⚡ TRON AI")
-    st.caption("Next-generation football intelligence · Statistik analiz və AI proqnozları.")
 database_path = Path(__file__).with_name("bet365_futbol_bazasi_N1_SP1_E0_T1_I1_CHN-v4.xlsx")
 try:
     if not database_path.exists():
