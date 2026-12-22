@@ -313,10 +313,28 @@ def require_login():
             st.stop()
 
     st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+    .stApp { background:radial-gradient(ellipse at 50% -15%,#142c50 0%,#090d19 48%,#070a12 100%); }
+    .block-container { max-width:1080px; padding-top:3rem; }
+    .hero { padding:2.6rem 2.3rem; border:1px solid #285b79; border-radius:24px; background:linear-gradient(125deg,rgba(10,36,57,.98),rgba(19,19,49,.96) 58%,rgba(8,35,42,.98)); margin-bottom:1.4rem; box-shadow:0 0 45px rgba(0,210,255,.12),inset 0 0 35px rgba(67,112,255,.08); text-align:center; }
+    .hero-kicker { color:#4de7ff; font-size:.72rem; font-weight:800; letter-spacing:.24em; text-transform:uppercase; }
+    .hero h1 { font-family:'Orbitron',sans-serif; font-size:clamp(2.5rem,7vw,4.4rem); line-height:1.1; margin:.7rem 0; color:#f3fbff; font-weight:800; text-shadow:0 0 24px rgba(0,218,255,.35); }
+    .hero p { color:#b9cce2; margin:0 auto; max-width:650px; font-size:1rem; }
+    .hero-tags { display:flex; justify-content:center; gap:.55rem; flex-wrap:wrap; margin-top:1.4rem; }
+    .hero-tags span { color:#bff8ff; border:1px solid #24627b; background:rgba(8,35,54,.72); padding:.42rem .85rem; border-radius:30px; font-size:.76rem; }
+    [data-testid="stTabs"] [role="tablist"] { justify-content:center; gap:.7rem; border-bottom:1px solid #203d57; }
+    [data-testid="stTabs"] button[role="tab"] { color:#b9cce2; font-weight:700; }
+    [data-testid="stTabs"] button[aria-selected="true"] { color:#4de7ff; border-bottom-color:#4de7ff; }
+    [data-testid="stTextInput"] input { background:#101a2b; border-color:#28506d; border-radius:11px; }
+    .stButton > button[kind="primary"],button[kind="primaryFormSubmit"] { background:linear-gradient(100deg,#087da8,#5754d9); color:white; border:1px solid #38dfff; border-radius:12px; min-height:3rem; font-weight:800; box-shadow:0 0 20px rgba(25,190,255,.16); }
+    div[data-testid="stAlert"] { border-radius:13px; }
+    </style>
     <div class="hero">
-      <div class="hero-kicker">Football intelligence platform</div>
-      <h1>Football AI</h1>
-      <p>Şəxsi hesabını yarat, daxil ol və futbol analizlərindən istifadə et.</p>
+      <div class="hero-kicker">Next-generation football intelligence</div>
+      <h1>TRON AI</h1>
+      <p>Futbolun gələcəyini statistik zəka ilə kəşf et. Matç analizi, komanda forması və AI proqnozları — bir platformada.</p>
+      <div class="hero-tags"><span>✦ AI POWERED</span><span>⚡ ELITE ANALYTICS</span><span>◈ MATCH INTELLIGENCE</span></div>
     </div>
     """, unsafe_allow_html=True)
     login_tab, signup_tab = st.tabs(["🔑 Daxil ol", "✨ Qeydiyyat"])
@@ -384,46 +402,46 @@ require_login()
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-.stApp { background:radial-gradient(ellipse at 50% -20%,#173b2a 0%,#0b1711 48%,#080f0c 100%); }
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+.stApp { background:radial-gradient(ellipse at 50% -20%,#142b4b 0%,#0a1020 48%,#070a12 100%); }
 html,body,[class*="css"] { font-family:'DM Sans',sans-serif; }
-[data-testid="stHeader"] { background:rgba(8,15,12,.9); }
+[data-testid="stHeader"] { background:rgba(7,10,18,.9); }
 .block-container { max-width:1280px; padding-top:1.25rem; padding-bottom:3rem; }
-section[data-testid="stSidebar"] { background:#0d1912; border-right:1px solid #294234; }
-.hero { padding:2rem 2.1rem; border:1px solid #315641; border-radius:22px; background:linear-gradient(115deg,#19452e,#122b20 60%,#102019); margin-bottom:1.2rem; box-shadow:0 18px 55px rgba(0,0,0,.22); }
-.hero-kicker { color:#83e8b4; font-size:.75rem; font-weight:800; letter-spacing:.17em; text-transform:uppercase; }
-.hero h1 { font-size:clamp(2rem,4vw,3rem); line-height:1.08; margin:.55rem 0; color:#f5fff8; font-weight:800; }
-.hero p { color:#c0d8c9; margin:0; max-width:680px; font-size:1rem; }
+section[data-testid="stSidebar"] { background:#0b1423; border-right:1px solid #24415d; }
+.hero { padding:2rem 2.1rem; border:1px solid #285b79; border-radius:22px; background:linear-gradient(115deg,#0b2b45,#17183d 60%,#092c35); margin-bottom:1.2rem; box-shadow:0 0 35px rgba(0,210,255,.1),0 18px 55px rgba(0,0,0,.22); }
+.hero-kicker { color:#4de7ff; font-size:.75rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+.hero h1 { font-family:'Orbitron',sans-serif; font-size:clamp(2rem,4vw,3rem); line-height:1.08; margin:.55rem 0; color:#f3fbff; font-weight:800; text-shadow:0 0 22px rgba(0,218,255,.28); }
+.hero p { color:#b9cce2; margin:0; max-width:680px; font-size:1rem; }
 .hero-tags { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1.2rem; }
-.hero-tags span { color:#d2f8df; border:1px solid #47785b; background:#102b1c; padding:.35rem .75rem; border-radius:30px; font-size:.78rem; }
-div[data-testid="stMetric"] { background:linear-gradient(145deg,#17271e,#101c15); border:1px solid #2b4937; padding:15px 17px; border-radius:16px; }
-div[data-testid="stMetric"] label { color:#a6c1af !important; }
-div[data-testid="stMetric"] [data-testid="stMetricValue"] { color:#f2fff6; font-weight:800; }
-.stButton > button[kind="primary"] { background:linear-gradient(110deg,#159b61,#31d18a); color:#06150c; border:0; border-radius:12px; min-height:3.1rem; font-weight:800; }
-.stButton > button[kind="primary"]:hover { background:linear-gradient(110deg,#21b875,#4ae59e); color:#06150c; }
-[data-testid="stTabs"] [role="tablist"] { gap:.4rem; border-bottom:1px solid #294234; }
-[data-testid="stTabs"] button[role="tab"] { color:#b1c6b8; font-weight:700; padding:.7rem 1rem; }
-[data-testid="stTabs"] button[aria-selected="true"] { color:#63e6a5; border-bottom-color:#31d18a; }
-[data-baseweb="select"] > div,[data-testid="stDateInput"] input,[data-testid="stTextInput"] input { background:#122119; border-color:#345440; border-radius:10px; }
-[data-testid="stDataFrame"] { border:1px solid #294536; border-radius:14px; overflow:hidden; }
-div[data-testid="stAlert"] { border-radius:13px; border:1px solid #345440; }
+.hero-tags span { color:#bff8ff; border:1px solid #28617b; background:#0c2238; padding:.35rem .75rem; border-radius:30px; font-size:.78rem; }
+div[data-testid="stMetric"] { background:linear-gradient(145deg,#14253b,#10172a); border:1px solid #294763; padding:15px 17px; border-radius:16px; }
+div[data-testid="stMetric"] label { color:#a9c3d8 !important; }
+div[data-testid="stMetric"] [data-testid="stMetricValue"] { color:#f2faff; font-weight:800; }
+.stButton > button[kind="primary"] { background:linear-gradient(110deg,#159b61,#4de7ff); color:#06150c; border:0; border-radius:12px; min-height:3.1rem; font-weight:800; }
+.stButton > button[kind="primary"]:hover { background:linear-gradient(110deg,#109ecb,#716dff); color:#fff; }
+[data-testid="stTabs"] [role="tablist"] { gap:.4rem; border-bottom:1px solid #24415d; }
+[data-testid="stTabs"] button[role="tab"] { color:#b9cce2; font-weight:700; padding:.7rem 1rem; }
+[data-testid="stTabs"] button[aria-selected="true"] { color:#4de7ff; border-bottom-color:#4de7ff; }
+[data-baseweb="select"] > div,[data-testid="stDateInput"] input,[data-testid="stTextInput"] input { background:#101a2b; border-color:#28506d; border-radius:10px; }
+[data-testid="stDataFrame"] { border:1px solid #294763; border-radius:14px; overflow:hidden; }
+div[data-testid="stAlert"] { border-radius:13px; border:1px solid #28506d; }
 h2,h3 { letter-spacing:-.025em; }
-hr { border-color:#294234; }
+hr { border-color:#24415d; }
 @media(max-width:700px) { .block-container { padding:.8rem .7rem 2rem; } .hero { padding:1.35rem; border-radius:17px; } .hero h1 { font-size:2rem; } }
 </style>
 <div class="hero">
-  <div class="hero-kicker">Football intelligence platform</div>
-  <h1>Football AI</h1>
-  <p>Matçları statistikaya əsasən təhlil et. Komanda forması, heyət məlumatları və süni intellekt proqnozları bir məkanda.</p>
-  <div class="hero-tags"><span>● Oyun mərkəzi</span><span>AI proqnozları</span><span>Statistik analiz</span></div>
+  <div class="hero-kicker">Next-generation football intelligence</div>
+  <h1>TRON AI</h1>
+  <p>Futbolun gələcəyini statistik zəka ilə kəşf et. Matç analizi, komanda forması və AI proqnozları — bir platformada.</p>
+  <div class="hero-tags"><span>✦ AI POWERED</span><span>⚡ ELITE ANALYTICS</span><span>◈ MATCH INTELLIGENCE</span></div>
 </div>
 """, unsafe_allow_html=True)
-st.markdown("## Matç mərkəzi")
+st.markdown("## ⚡ TRON AI · Matç mərkəzi")
 show_today_fixtures()
-st.caption("Football AI · Azərbaycan dili · Proqnozlar statistik ehtimallardır, zəmanət deyil.")
+st.caption("TRON AI · FUTURE OF FOOTBALL INTELLIGENCE · Proqnozlar statistik ehtimallardır, zəmanət deyil.")
 with st.sidebar:
-    st.header("⚽ Football AI")
-    st.caption("Futbol analitikası və AI proqnoz platforması. Tarixi baza daxili istifadə üçündür.")
+    st.header("⚡ TRON AI")
+    st.caption("Next-generation football intelligence · Statistik analiz və AI proqnozları.")
 database_path = Path(__file__).with_name("bet365_futbol_bazasi_N1_SP1_E0_T1_I1_CHN-v4.xlsx")
 try:
     if not database_path.exists():
