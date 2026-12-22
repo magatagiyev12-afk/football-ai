@@ -94,14 +94,31 @@ with analysis:
     if st.button("⚽ Matçı analiz et", type="primary", use_container_width=True):
         row = fixture_features(league_history, league, home, away)
         st.markdown("### Proqnoz ehtimalları")
+        market_results = {}
         for name, model in models.items():
             probs = model.predict_proba(row)[0]
             classes = model.named_steps["model"].classes_
             best_i = int(probs.argmax())
+            market_results[name] = (str(classes[best_i]), float(probs[best_i]))
             st.markdown(f"**{name}** — ən yüksək ehtimal: **{classes[best_i]} ({probs[best_i]*100:.1f}%)**")
             cols = st.columns(len(classes))
             for col, label, p in zip(cols, classes, probs):
                 col.metric(str(label), f"{p*100:.1f}%")
+        # Clear final recommendation: compare the top probability from each market.
+        final_market, (final_pick, final_prob) = max(market_results.items(), key=lambda item: item[1][1])
+        st.markdown("---")
+        st.markdown("## 🤖 Football AI — Yekun seçim")
+        if final_prob >= 0.60:
+            st.success(f"### {final_pick}  |  {final_prob*100:.1f}%")
+            st.write(f"AI-nin ən güclü seçimi **{final_pick}**-dir. Bu nəticə **{final_market}** bazarından gəlir.")
+        elif final_prob >= 0.45:
+            st.info(f"### {final_pick}  |  {final_prob*100:.1f}%")
+            st.write(f"AI-nin nisbətən üstün gördüyü seçim **{final_pick}**-dir ({final_market}). Ehtimal fərqi böyük deyil.")
+        else:
+            st.warning(f"### Aydın seçim yoxdur — ən yüksək ehtimal {final_pick} ({final_prob*100:.1f}%)")
+            st.write("Model heç bir nəticəyə kifayət qədər güclü üstünlük vermir. Bu matç üçün məcburi seçim etmək düzgün olmaz.")
+        st.caption("Yekun seçim üç bazardakı ən yüksək model ehtimalının müqayisəsidir; zəmanət deyil.")
+
         st.markdown("### Komandaların forması")
         h = team_summary(league_history, home)
         a = team_summary(league_history, away)
