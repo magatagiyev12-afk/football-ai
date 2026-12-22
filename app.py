@@ -1,111 +1,50 @@
 import io
-from datetime import date
 import pandas as pd
 import streamlit as st
-from api_football import FootballAPIError, fixtures_by_date
+from football_ai_model import train_models, fixture_features
 
-st.set_page_config(page_title="Football AI", page_icon="⚽", layout="wide")
-st.markdown("""
-<style>
-.block-container{max-width:1200px;padding-top:2rem}
-.hero{padding:1.6rem 1.8rem;border-radius:18px;color:white;background:linear-gradient(115deg,#101b2d,#2459a6);margin-bottom:1rem}
-.hero h1{color:white;margin:0}.hero p{color:#d5e2f2;margin:.4rem 0 0}
-</style>
-""", unsafe_allow_html=True)
-st.markdown('<div class="hero"><h1>⚽ FOOTBALL AI</h1><p>Futbol oyunları üçün statistik analiz platforması</p></div>', unsafe_allow_html=True)
-
+st.set_page_config(page_title="Football AI",page_icon="⚽",layout="wide")
+st.title("⚽ Football AI")
+st.caption("Tarixi nəticələr əsasında ehtimala söykənən futbol analizi")
+st.warning("Proqnozlar ehtimaldır, zəmanət deyil. Bu tətbiq mərc qəbul etmir.")
 with st.sidebar:
-    st.header("Məlumat mənbələri")
-    try:
-        api_key = st.secrets.get("API_FOOTBALL_KEY", "")
-    except Exception:
-        api_key = ""
-    if api_key:
-        st.success("Canlı API açarı konfiqurasiya olunub.")
-    else:
-        st.info("Canlı oyunlar üçün API-Football açarı tələb olunur.")
-    st.caption("Açarı kodda saxlamayın. Deploy zamanı Streamlit Secrets istifadə edin.")
-    uploaded = st.file_uploader("Tarixi oyun bazası (Excel)", type=["xlsx"])
-    st.caption("Excel faylı yalnız bu sessiyada emal olunur; repository-yə yüklənmir.")
-
-tab_live, tab_history, tab_about = st.tabs(["📅 Günün oyunları", "📊 Tarixi baza", "ℹ️ Layihə haqqında"])
-
-with tab_live:
-    st.subheader("Günün oyunları")
-    day = st.date_input("Tarix", value=date.today())
-    if st.button("Oyunları yüklə", type="primary", disabled=not bool(api_key)):
-        try:
-            with st.spinner("Məlumatlar yüklənir..."):
-                items = fixtures_by_date(day, api_key)
-            st.session_state["fixtures"] = items
-            st.session_state["fixtures_day"] = str(day)
-        except FootballAPIError as exc:
-            st.error(str(exc))
-        except Exception as exc:
-            st.error(f"Məlumat yüklənmədi: {exc}")
-    if not api_key:
-        st.warning("Canlı oyunları aktivləşdirmək üçün API-Football API açarını Streamlit Secrets bölməsinə əlavə et.")
-    items = st.session_state.get("fixtures", [])
-    if items and st.session_state.get("fixtures_day") == str(day):
-        rows = []
-        for item in items:
-            fixture = item.get("fixture", {})
-            league = item.get("league", {})
-            teams = item.get("teams", {})
-            goals = item.get("goals", {})
-            rows.append({
-                "Saat": (fixture.get("date") or "")[11:16],
-                "Liqa": league.get("name", ""),
-                "Ev sahibi": teams.get("home", {}).get("name", ""),
-                "Hesab": f"{goals.get('home') if goals.get('home') is not None else '-'} : {goals.get('away') if goals.get('away') is not None else '-'}",
-                "Qonaq": teams.get("away", {}).get("name", ""),
-                "Status": fixture.get("status", {}).get("long", ""),
-            })
-        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-    elif api_key:
-        st.caption("Oyunları görmək üçün yuxarıdakı düyməyə bas.")
-
-with tab_history:
-    st.subheader("Tarixi oyun bazası")
-    st.write("Excel bazasını yüklədikdən sonra ilkin məlumat keyfiyyəti və nəticə statistikası göstərilir.")
-    if uploaded is None:
-        st.info("Başlamaq üçün sol paneldən TRONBET.ANALİZ.xlsx və ya uyğun formatlı Excel faylı yüklə.")
-    else:
-        try:
-            xls = pd.ExcelFile(io.BytesIO(uploaded.getvalue()))
-            sheet = "Bütün oyunlar" if "Bütün oyunlar" in xls.sheet_names else xls.sheet_names[0]
-            df = pd.read_excel(io.BytesIO(uploaded.getvalue()), sheet_name=sheet)
-            required = ["Tarix", "Liqa", "Ev sahibi", "Qonaq", "Hesab"]
-            missing = [column for column in required if column not in df.columns]
-            if missing:
-                st.error("Məcburi sütunlar çatışmır: " + ", ".join(missing))
-            else:
-                st.success("Excel faylı oxundu.")
-                c1, c2, c3 = st.columns(3)
-                c1.metric("Oyun sayı", f"{len(df):,}")
-                c2.metric("Liqa sayı", str(df["Liqa"].nunique()))
-                parsed = pd.to_datetime(df["Tarix"], errors="coerce", dayfirst=True)
-                c3.metric("Tarixi olan sətirlər", f"{parsed.notna().sum():,}")
-                st.markdown("#### Sütunların məlumat doluluğu")
-                coverage = (df.notna().mean() * 100).round(1).sort_values(ascending=False).rename("Doluluq (%)").reset_index()
-                coverage.columns = ["Sütun", "Doluluq (%)"]
-                st.dataframe(coverage, hide_index=True, use_container_width=True)
-                st.markdown("#### Son 20 qeyd")
-                st.dataframe(df.tail(20), hide_index=True, use_container_width=True)
-                st.warning("Bu ilkin buraxılış məlumat keyfiyyətini yoxlayır. Proqnoz modelləri ayrıca validasiya tamamlandıqdan sonra aktiv ediləcək.")
-        except Exception as exc:
-            st.error(f"Excel oxunmadı: {exc}")
-
-with tab_about:
-    st.subheader("Football AI haqqında")
-    st.write("Məqsəd tarixi oyun məlumatlarını və canlı futbol mənbələrini bir platformada birləşdirərək şəffaf, ehtimala əsaslanan analiz təqdim etməkdir.")
-    st.warning("Platforma nəticəyə zəmanət vermir, mərc qəbul etmir və maliyyə qazancı vəd etmir.")
-    st.markdown("""
-**Hazırkı vəziyyət**
-- Canlı oyun cədvəli API-Football bağlantısı ilə işləyir.
-- Tarixi Excel faylı istifadəçi tərəfindən sessiyaya yüklənir.
-- Heyət, zədə və əmsal məlumatları hələ bu buraxılışda ayrıca analizə birləşdirilməyib.
-- Proqnoz modelləri yalnız test və kalibrlənmədən sonra aktiv ediləcək.
-""")
-st.divider()
-st.caption("Football AI • Statistik məlumatlandırma üçündür. Mərc xidməti deyil.")
+    st.header("Məlumat bazası")
+    uploaded=st.file_uploader("Excel bazasını yüklə",type=["xlsx"])
+    st.caption("Excel faylı yalnız cari sessiyada emal olunur; GitHub-a yüklənmir.")
+if uploaded is None:
+    st.info("Analizə başlamaq üçün oyun bazası olan Excel faylını yüklə.")
+    st.stop()
+try:
+    raw=pd.read_excel(io.BytesIO(uploaded.getvalue()),sheet_name="Bütün oyunlar")
+    with st.spinner("Oyunlar hazırlanır və modellər öyrədilir..."):
+        history,features,models,metrics=train_models(raw)
+except Exception as e:
+    st.error(f"Excel və ya model xətası: {e}")
+    st.stop()
+c1,c2,c3=st.columns(3)
+c1.metric("Oyun sayı",f"{len(history):,}")
+c2.metric("Liqa sayı",str(history["Liqa"].nunique()))
+c3.metric("Tarix aralığı",f"{history['Tarix'].min():%Y}–{history['Tarix'].max():%Y}")
+analysis,quality=st.tabs(["🔮 Oyun analizi","🧪 Model sınağı"])
+with analysis:
+    st.subheader("Matç seç və ehtimalları hesabla")
+    league=st.selectbox("Liqa",sorted(history["Liqa"].unique().tolist()))
+    teams=sorted(set(history.loc[history["Liqa"]==league,"Ev sahibi"]).union(set(history.loc[history["Liqa"]==league,"Qonaq"])))
+    left,right=st.columns(2)
+    home=left.selectbox("Ev sahibi",teams)
+    away=right.selectbox("Qonaq",[t for t in teams if t!=home])
+    if st.button("Analiz et",type="primary"):
+        row=fixture_features(history[history["Liqa"]==league],league,home,away)
+        for name,model in models.items():
+            probs=model.predict_proba(row)[0]; classes=model.named_steps["model"].classes_
+            st.markdown(f"### {name}")
+            cols=st.columns(len(classes))
+            for col,label,p in zip(cols,classes,probs): col.metric(str(label),f"{p*100:.1f}%")
+        st.caption("Son 5 oyunun forması və tarixi nəticələr istifadə olunur. Canlı heyət, zədə və hava məlumatları bu modelə daxil deyil.")
+with quality:
+    st.subheader("Xronoloji test – son 20% oyun")
+    st.write("Model ilk 80% tarixdə öyrədilir, son 20%-də yoxlanılır. Sonra proqnoz üçün bütün tarixçədə yenidən öyrədilir.")
+    for name,m in metrics.items():
+        st.metric(f"{name} dəqiqlik",f"{m['accuracy']*100:.1f}%",help=f"Test oyunları: {m['n']}; log-loss: {m['log_loss']:.3f}")
+    st.dataframe(pd.DataFrame([{"Bazar":k,"Dəqiqlik":f"{v['accuracy']*100:.1f}%","Test oyunları":v["n"],"Log-loss":round(v["log_loss"],3)} for k,v in metrics.items()]),hide_index=True,use_container_width=True)
+    st.warning("Tarixi test nəticələri gələcək oyunların uğur faizinə zəmanət vermir. Modelin kalibrlənməsi və mövsüm/liqa üzrə ayrıca sınaqları davam etdirilməlidir.")
