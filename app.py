@@ -455,10 +455,7 @@ except Exception as e:
     st.error(f"Excel və ya model xətası: {e}")
     st.stop()
 
-c1, c2, c3 = st.columns(3)
-c1.metric("Oyun sayı", f"{len(history):,}")
-c2.metric("Liqa sayı", str(history["Liqa"].nunique()))
-c3.metric("Tarix aralığı", f"{history['Tarix'].min():%Y}–{history['Tarix'].max():%Y}")
+# Daxili baza statistikaları istifadəçi interfeysində göstərilmir.
 
 analysis, quality = st.tabs(["🔮 Oyun analizi", "🧪 Model sınağı"])
 with analysis:
