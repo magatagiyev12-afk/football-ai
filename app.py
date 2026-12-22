@@ -438,7 +438,36 @@ div[data-testid="stMetric"] [data-testid="stMetricValue"] { color:#f2faff; font-
 [data-testid="stTabs"] [role="tablist"] { gap:.4rem; border-bottom:1px solid #24415d; }
 [data-testid="stTabs"] button[role="tab"] { color:#b9cce2; font-weight:700; padding:.7rem 1rem; }
 [data-testid="stTabs"] button[aria-selected="true"] { color:#4de7ff; border-bottom-color:#4de7ff; }
-[data-baseweb="select"] > div,[data-testid="stDateInput"] input,[data-testid="stTextInput"] input { background:#101a2b; border-color:#28506d; border-radius:10px; }
+
+/* Improve contrast across the dashboard */
+.stApp [data-testid="stMarkdownContainer"], .stApp [data-testid="stMarkdownContainer"] p,
+.stApp [data-testid="stMarkdownContainer"] li, .stApp label,
+.stApp [data-testid="stWidgetLabel"], section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+  color:#e6edf7 !important;
+}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4 { color:#f4f8ff !important; }
+.stApp [data-baseweb="select"] > div,
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stTextInput"] input,
+.stApp [data-testid="stNumberInput"] input,
+.stApp [data-testid="stTextArea"] textarea {
+  background:#101a2b !important;
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  border-color:#34516e !important;
+  border-radius:10px;
+}
+.stApp [data-baseweb="select"] span,
+.stApp [data-baseweb="select"] input { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
+.stApp [data-baseweb="popover"], .stApp [role="listbox"], .stApp [role="option"] {
+  background:#142238 !important; color:#f2f6fc !important;
+}
+.stApp [role="option"]:hover { background:#23415f !important; }
+.stApp input::placeholder,.stApp textarea::placeholder { color:#91a4bb !important; opacity:1; }
+.stApp .stButton > button { color:#f7fbff !important; }
+.stApp [data-testid="stAlert"] { color:#f2f6fc !important; }
+
 [data-testid="stDataFrame"] { border:1px solid #294763; border-radius:14px; overflow:hidden; }
 div[data-testid="stAlert"] { border-radius:13px; border:1px solid #28506d; }
 h2,h3 { letter-spacing:-.025em; }
