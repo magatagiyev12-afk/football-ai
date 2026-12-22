@@ -3,6 +3,11 @@ import pandas as pd
 import streamlit as st
 from football_ai_model import train_models, fixture_features
 
+@st.cache_resource(show_spinner=False)
+def cached_training(file_bytes):
+    raw = pd.read_excel(io.BytesIO(file_bytes), sheet_name="Bütün oyunlar")
+    return train_models(raw)
+
 st.set_page_config(page_title="Football AI",page_icon="⚽",layout="wide")
 st.title("⚽ Football AI")
 st.caption("Tarixi nəticələr əsasında ehtimala söykənən futbol analizi")
@@ -15,9 +20,8 @@ if uploaded is None:
     st.info("Analizə başlamaq üçün oyun bazası olan Excel faylını yüklə.")
     st.stop()
 try:
-    raw=pd.read_excel(io.BytesIO(uploaded.getvalue()),sheet_name="Bütün oyunlar")
-    with st.spinner("Oyunlar hazırlanır və modellər öyrədilir..."):
-        history,features,models,metrics=train_models(raw)
+    with st.spinner("Baza yoxlanılır; ilk açılışda modellər öyrədilir..."):
+        history,features,models,metrics=cached_training(uploaded.getvalue())
 except Exception as e:
     st.error(f"Excel və ya model xətası: {e}")
     st.stop()
