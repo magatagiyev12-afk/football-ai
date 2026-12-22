@@ -55,6 +55,172 @@ def get_weather(city, match_day):
         "wind": data["wind_speed_10m_max"][i],
     }
 
+
+API_FOOTBALL_BASE = "https://v3.football.api-sports.io"
+
+def api_football_request(endpoint, params):
+    api_key = st.secrets.get("API_FOOTBALL_KEY", "")
+    if not api_key:
+        return None, "API açarı Streamlit Secrets-də tapılmadı."
+    try:
+        response = requests.get(
+            f"{API_FOOTBALL_BASE}/{endpoint}",
+            headers={"x-apisports-key": api_key},
+            params=params,
+            timeout=15,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if payload.get("errors"):
+            return None, str(payload["errors"])
+        return payload.get("response", []), None
+    except requests.RequestException as exc:
+        return None, f"API bağlantı xətası: {exc}"
+    except ValueError:
+        return None, "API düzgün cavab qaytarmadı."
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def find_api_fixture(match_day, home_name, away_name):
+    rows, error = api_football_request(
+        "fixtures",
+        {"date": match_day.isoformat(), "timezone": "Asia/Baku"},
+    )
+    if error:
+        return None, error
+    def clean_name(value):
+        import unicodedata
+        value = unicodedata.normalize("NFKD", str(value)).encode("ascii", "ignore").decode("ascii")
+        return "".join(ch.lower() for ch in value if ch.isalnum())
+    home_key, away_key = clean_name(home_name), clean_name(away_name)
+    for item in rows or []:
+        teams = item.get("teams", {})
+        api_home = clean_name(teams.get("home", {}).get("name", ""))
+        api_away = clean_name(teams.get("away", {}).get("name", ""))
+        home_match = home_key == api_home or home_key in api_home or api_home in home_key
+        away_match = away_key == api_away or away_key in api_away or api_away in away_key
+        if home_match and away_match:
+            return item, None
+    return None, None
+
+@st.cache_data(ttl=900, show_spinner=False)
+def get_api_lineups(fixture_id):
+    return api_football_request("fixtures/lineups", {"fixture": int(fixture_id)})
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def get_api_team_players(team_id, season):
+    return api_football_request("players", {"team": int(team_id), "season": int(season), "page": 1})
+
+def show_api_match_details(match_day, home_name, away_name):
+    st.markdown("## 👥 Rəsmi heyət və qolçu analizi")
+    if "API_FOOTBALL_KEY" not in st.secrets:
+        st.info("API açarı qoşulmayıb. Streamlit Settings → Secrets bölməsində API_FOOTBALL_KEY əlavə et.")
+        return
+    with st.spinner("API-Football-dan oyun, heyət və oyunçu statistikaları alınır..."):
+        fixture, error = find_api_fixture(match_day, home_name, away_name)
+    if error:
+        st.warning(f"Matç məlumatı alınmadı: {error}")
+        return
+    if not fixture:
+        st.info("Bu tarixdə seçilən komandaların oyunu API bazasında tapılmadı. Komanda adları və ya liqa əhatəsi fərqli ola bilər.")
+        return
+
+    fixture_info = fixture.get("fixture", {})
+    fixture_id = fixture_info.get("id")
+    status = fixture_info.get("status", {}).get("long", "Naməlum")
+    kickoff = fixture_info.get("date", "")
+    venue = fixture_info.get("venue", {}).get("name") or "Məlumat yoxdur"
+    st.caption(f"API matçı: {kickoff.replace('T', ' ')} · {venue} · Status: {status}")
+
+    lineups, lineup_error = get_api_lineups(fixture_id)
+    lineup_by_team = {}
+    if lineup_error:
+        st.warning(f"Heyət məlumatı alınmadı: {lineup_error}")
+    elif not lineups:
+        st.info("Rəsmi heyətlər hələ açıqlanmayıb və ya bu liqa üçün heyət məlumatı mövcud deyil. Heyətlər adətən oyuna 20–40 dəqiqə qalmış görünür.")
+    else:
+        for lineup in lineups:
+            team_info = lineup.get("team", {})
+            team_name = team_info.get("name", "Komanda")
+            lineup_by_team[str(team_info.get("id"))] = lineup
+            st.markdown(f"### {team_name} · {lineup.get('formation') or 'Düzülüş yoxdur'}")
+            starters = [p.get("player", {}) for p in lineup.get("startXI", [])]
+            bench = [p.get("player", {}) for p in lineup.get("substitutes", [])]
+            left, right = st.columns(2)
+            with left:
+                st.markdown("**Start heyəti**")
+                if starters:
+                    st.write("\n".join(
+                        f"{i}. {p.get('name', 'Naməlum')} — {p.get('pos', '-')}"
+                        for i, p in enumerate(starters, 1)
+                    ))
+                else:
+                    st.write("Məlumat yoxdur.")
+            with right:
+                st.markdown("**Ehtiyat oyunçular**")
+                if bench:
+                    st.write("\n".join(
+                        f"{i}. {p.get('name', 'Naməlum')}"
+                        for i, p in enumerate(bench, 1)
+                    ))
+                else:
+                    st.write("Məlumat yoxdur.")
+
+    season = match_day.year if match_day.month >= 7 else match_day.year - 1
+    fixture_teams = fixture.get("teams", {})
+    scorer_candidates = []
+    for side in ("home", "away"):
+        team = fixture_teams.get(side, {})
+        team_id = team.get("id")
+        team_name = team.get("name", side)
+        if not team_id:
+            continue
+        players, player_error = get_api_team_players(team_id, season)
+        if player_error:
+            st.warning(f"{team_name} oyunçu statistikası alınmadı: {player_error}")
+            continue
+        allowed_ids = None
+        lineup = lineup_by_team.get(str(team_id))
+        if lineup:
+            allowed_ids = {
+                p.get("player", {}).get("id")
+                for p in lineup.get("startXI", [])
+            }
+        for entry in players or []:
+            player = entry.get("player", {})
+            stats_list = entry.get("statistics", [])
+            if not stats_list:
+                continue
+            stats = stats_list[0]
+            if allowed_ids is not None and player.get("id") not in allowed_ids:
+                continue
+            goals = stats.get("goals", {}).get("total") or 0
+            appearances = stats.get("games", {}).get("appearences") or 0
+            minutes = stats.get("games", {}).get("minutes") or 0
+            if appearances <= 0:
+                continue
+            per90 = (goals * 90 / minutes) if minutes > 0 else 0
+            scorer_candidates.append({
+                "Oyunçu": player.get("name", "Naməlum"),
+                "Komanda": team_name,
+                "Qol": goals,
+                "Oyun": appearances,
+                "Dəqiqə": minutes,
+                "Qol / 90 dəq.": round(per90, 2),
+            })
+
+    st.markdown("### ⚽ Ən real qolçu namizədləri")
+    if scorer_candidates:
+        scorer_candidates.sort(
+            key=lambda x: (x["Qol / 90 dəq."] if x["Dəqiqə"] >= 300 else 0, x["Qol"], x["Oyun"]),
+            reverse=True,
+        )
+        st.dataframe(pd.DataFrame(scorer_candidates[:5]), hide_index=True, use_container_width=True)
+        best = scorer_candidates[0]
+        st.success(f"Statistikaya görə əsas qolçu namizədi: **{best['Oyunçu']} ({best['Komanda']})**")
+        st.caption("Namizəd mövsümün qol, oyun və dəqiqə göstəricilərinə əsasən seçilir. Bu, qol vurma faizi deyil və zəmanət vermir.")
+    else:
+        st.info("Bu matç üçün müqayisə edilə bilən oyunçu statistikası tapılmadı. Rəsmi heyət yoxdursa, heyət açıqlanandan sonra yenidən yoxla.")
+
 st.set_page_config(page_title="Football AI", page_icon="⚽", layout="wide")
 st.title("⚽ Football AI")
 st.caption("Komanda forması, ev/səfər göstəriciləri və hava proqnozu ilə futbol analizi")
@@ -118,6 +284,8 @@ with analysis:
             st.warning(f"### Aydın seçim yoxdur — ən yüksək ehtimal {final_pick} ({final_prob*100:.1f}%)")
             st.write("Model heç bir nəticəyə kifayət qədər güclü üstünlük vermir. Bu matç üçün məcburi seçim etmək düzgün olmaz.")
         st.caption("Yekun seçim üç bazardakı ən yüksək model ehtimalının müqayisəsidir; zəmanət deyil.")
+
+        show_api_match_details(match_day, home, away)
 
         st.markdown("### Komandaların forması")
         h = team_summary(league_history, home)
