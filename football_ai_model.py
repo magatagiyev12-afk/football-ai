@@ -12,7 +12,7 @@ from sklearn.metrics import accuracy_score, log_loss
 FEATURES = ["Liqa", "Ev sahibi", "Qonaq", "Ev xal (5)", "Qonaq xal (5)", "Ev qol (5)", "Ev buraxilan (5)", "Qonaq qol (5)", "Qonaq buraxilan (5)", "Ev oyun sayi", "Qonaq oyun sayi"]
 
 def parse_score(value):
-    m = re.match(r"^\\s*(\\d+)\\s*[-:]\\s*(\\d+)\\s*$", str(value))
+    m = re.match(r"^\s*(\d+)\s*[-:]\s*(\d+)\s*$", str(value))
     return (int(m.group(1)), int(m.group(2))) if m else (None, None)
 
 def prepare_history(raw):
