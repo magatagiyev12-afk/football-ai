@@ -576,16 +576,41 @@ section[data-testid="stSidebar"] [data-testid="stAlert"] {
   border-radius:10px;
   padding:.55rem .7rem;
 }
+section[data-testid="stSidebar"] .stButton {
+  margin:.32rem 0;
+}
 section[data-testid="stSidebar"] .stButton > button {
-  border:1px solid #31516d;
-  border-radius:10px;
-  background:#14243a;
-  color:#eaf5ff !important;
+  width:100%;
+  min-height:3.35rem;
+  display:flex;
+  justify-content:flex-start;
+  text-align:left;
+  padding:.65rem 1rem;
+  border:1px solid #243c56;
+  border-radius:12px;
+  background:linear-gradient(110deg,#111e30,#111a2b);
+  color:#c4d4e6 !important;
+  font-size:.92rem;
   font-weight:700;
+  letter-spacing:.01em;
+  box-shadow:0 3px 10px rgba(0,0,0,.12);
+  transition:all .18s ease;
 }
 section[data-testid="stSidebar"] .stButton > button:hover {
-  border-color:#4de7ff;
-  background:#19334c;
+  border-color:#3d7895;
+  background:linear-gradient(110deg,#172b42,#1a2540);
+  color:#f4fbff !important;
+  transform:translateX(2px);
+}
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+  background:linear-gradient(105deg,#103b55,#25264f);
+  border:1px solid #36cde8;
+  color:#69eaff !important;
+  box-shadow:inset 3px 0 0 #4de7ff,0 5px 18px rgba(0,190,220,.1);
+}
+section[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {
+  background:linear-gradient(105deg,#154862,#302d60);
+  color:#a4f5ff !important;
 }
 .hero { padding:2rem 2.1rem; border:1px solid #285b79; border-radius:22px; background:linear-gradient(115deg,#0b2b45,#17183d 60%,#092c35); margin-bottom:1.2rem; box-shadow:0 0 35px rgba(0,210,255,.1),0 18px 55px rgba(0,0,0,.22); }
 .hero-kicker { color:#4de7ff; font-size:.75rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
@@ -662,7 +687,7 @@ with st.sidebar:
     nav_items = ["🏠 Matç mərkəzi", "📅 Günün oyunları", "🔴 Canlı izləmə"]
     for nav_item in nav_items:
         selected = st.session_state.tron_page == nav_item
-        button_label = ("▰  " if selected else "    ") + nav_item
+        button_label = ("●  " if selected else "　 ") + nav_item
         if st.button(button_label, key=f"nav_{nav_item}", use_container_width=True,
                      type="primary" if selected else "secondary"):
             st.session_state.tron_page = nav_item
