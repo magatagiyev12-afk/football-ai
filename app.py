@@ -326,7 +326,23 @@ def require_login():
     [data-testid="stTabs"] [role="tablist"] { justify-content:center; gap:.7rem; border-bottom:1px solid #203d57; }
     [data-testid="stTabs"] button[role="tab"] { color:#b9cce2; font-weight:700; }
     [data-testid="stTabs"] button[aria-selected="true"] { color:#4de7ff; border-bottom-color:#4de7ff; }
-    [data-testid="stTextInput"] input { background:#101a2b; border-color:#28506d; border-radius:11px; }
+    [data-testid="stTextInput"] input,
+    [data-testid="stTextInput"] input:focus {
+      background:#101a2b;
+      color:#ffffff !important;
+      -webkit-text-fill-color:#ffffff !important;
+      caret-color:#4de7ff;
+      border-color:#28506d;
+      border-radius:11px;
+    }
+    [data-testid="stTextInput"] input::placeholder { color:#8298b2 !important; opacity:1; }
+    [data-testid="stTextInput"] input:-webkit-autofill,
+    [data-testid="stTextInput"] input:-webkit-autofill:hover,
+    [data-testid="stTextInput"] input:-webkit-autofill:focus {
+      -webkit-text-fill-color:#ffffff !important;
+      -webkit-box-shadow:0 0 0 1000px #101a2b inset !important;
+      caret-color:#4de7ff;
+    }
     .stButton > button[kind="primary"],button[kind="primaryFormSubmit"] { background:linear-gradient(100deg,#087da8,#5754d9); color:white; border:1px solid #38dfff; border-radius:12px; min-height:3rem; font-weight:800; box-shadow:0 0 20px rgba(25,190,255,.16); }
     div[data-testid="stAlert"] { border-radius:13px; }
     </style>
