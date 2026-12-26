@@ -19,7 +19,7 @@ FEATURES = [
 ]
 
 def parse_score(value):
-    m = re.match(r"^\\s*(\\d+)\\s*[-:]\\s*(\\d+)\\s*$", str(value))
+    m = re.match(r"^\s*(\d+)\s*[-:]\s*(\d+)\s*$", str(value))
     return (int(m.group(1)), int(m.group(2))) if m else (None, None)
 
 def prepare_history(raw):
@@ -34,6 +34,8 @@ def prepare_history(raw):
     df["HG"] = scores.apply(lambda x: x[0])
     df["AG"] = scores.apply(lambda x: x[1])
     df = df.dropna(subset=["HG", "AG"]).sort_values("Tarix").reset_index(drop=True)
+    if df.empty:
+        raise ValueError("Excel bazasında oxuna bilən hesab tapılmadı. Hesab sütununu 2-1 və ya 2:1 formatında yoxla.")
     df["HG"] = df["HG"].astype(int)
     df["AG"] = df["AG"].astype(int)
     df["Y1X2"] = np.where(df.HG > df.AG, "1", np.where(df.HG < df.AG, "2", "X"))
